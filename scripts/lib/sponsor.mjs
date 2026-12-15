@@ -38,6 +38,7 @@ export function parseMetadata(cellData) {
     const name = bytes.subarray(off, off + nameLen).toString("utf8")
     off += nameLen
     const kind = KIND_NAME[bytes[off]]
+    if (kind === undefined) return { ok: false, reason: "未知 kind" }
     off += 1
     const sponsorLen = bytes[off]
     off += 1

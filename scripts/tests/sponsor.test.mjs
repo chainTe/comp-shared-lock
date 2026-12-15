@@ -42,3 +42,12 @@ test("identical data is immutable, one byte change is not", () => {
   assert.equal(isImmutableTransition(a, b), false)
   assert.equal(isImmutableTransition(a, Buffer.concat([a, Buffer.from([0])])), false)
 })
+
+test("rejects unknown kind byte instead of returning undefined", () => {
+  const good = encodeMetadata({ name: "小鲸", kind: "chat" })
+  const bad = Buffer.from(good)
+  bad[4 + Buffer.byteLength("小鲸", "utf8")] = 9 // kind 位置塞个未知值
+  const parsed = parseMetadata(bad)
+  assert.equal(parsed.ok, false)
+  assert.match(parsed.reason, /kind/)
+})
