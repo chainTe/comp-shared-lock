@@ -51,3 +51,15 @@ test("rejects unknown kind byte instead of returning undefined", () => {
   assert.equal(parsed.ok, false)
   assert.match(parsed.reason, /kind/)
 })
+
+test("flags and sponsor field must agree both ways", () => {
+  const withSponsor = encodeMetadata({ name: "小鲸", kind: "chat", sponsor: "鱼铺" })
+  const cleared = Buffer.from(withSponsor)
+  cleared[1] = 0
+  assert.equal(parseMetadata(cleared).ok, false)
+
+  const noSponsor = encodeMetadata({ name: "小鲸", kind: "chat" })
+  const flagged = Buffer.from(noSponsor)
+  flagged[1] = 1
+  assert.equal(parseMetadata(flagged).ok, false)
+})
