@@ -63,3 +63,11 @@ test("flags and sponsor field must agree both ways", () => {
   flagged[1] = 1
   assert.equal(parseMetadata(flagged).ok, false)
 })
+
+test("rejects reserved flag bits", () => {
+  const d = Buffer.from(encodeMetadata({ name: "小鲸", kind: "chat" }))
+  d[1] = 0x80
+  const parsed = parseMetadata(d)
+  assert.equal(parsed.ok, false)
+  assert.match(parsed.reason, /flags/)
+})

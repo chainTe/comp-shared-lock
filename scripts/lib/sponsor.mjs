@@ -32,6 +32,7 @@ export function parseMetadata(cellData) {
   if (bytes.length && bytes[0] === VERSION) {
     if (bytes.length < 6) return { ok: false, reason: "data 太短" }
     const flags = bytes[1]
+    if (flags & ~0x01) return { ok: false, reason: "未知 flags 位" }
     const nameLen = bytes.readUInt16LE(2)
     let off = 4
     if (bytes.length < off + nameLen + 2) return { ok: false, reason: "name 越界" }
