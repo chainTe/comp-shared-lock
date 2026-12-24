@@ -71,3 +71,12 @@ test("rejects reserved flag bits", () => {
   assert.equal(parsed.ok, false)
   assert.match(parsed.reason, /flags/)
 })
+
+test("rejects invalid UTF-8 in name instead of replacing it", () => {
+  const b = Buffer.from(encodeMetadata({ name: "ab", kind: "chat" }))
+  b[4] = 0xff
+  b[5] = 0xfe
+  const parsed = parseMetadata(b)
+  assert.equal(parsed.ok, false)
+  assert.match(parsed.reason, /UTF-8/i)
+})

@@ -36,7 +36,12 @@ export function parseMetadata(cellData) {
     const nameLen = bytes.readUInt16LE(2)
     let off = 4
     if (bytes.length < off + nameLen + 2) return { ok: false, reason: "name 越界" }
-    const name = bytes.subarray(off, off + nameLen).toString("utf8")
+    let name
+    try {
+      name = new TextDecoder("utf-8", { fatal: true }).decode(bytes.subarray(off, off + nameLen))
+    } catch {
+      return { ok: false, reason: "name 不是合法 UTF-8" }
+    }
     off += nameLen
     const kind = KIND_NAME[bytes[off]]
     if (kind === undefined) return { ok: false, reason: "未知 kind" }
