@@ -50,7 +50,14 @@ export function parseMetadata(cellData) {
     off += 1
     if (bytes.length < off + sponsorLen) return { ok: false, reason: "sponsor 越界" }
     if (off + sponsorLen !== bytes.length) return { ok: false, reason: "尾部有多余字节" }
-    const sponsor = sponsorLen ? bytes.subarray(off, off + sponsorLen).toString("utf8") : null
+    let sponsor = null
+    if (sponsorLen) {
+      try {
+        sponsor = new TextDecoder("utf-8", { fatal: true }).decode(bytes.subarray(off, off + sponsorLen))
+      } catch {
+        return { ok: false, reason: "sponsor 不是合法 UTF-8" }
+      }
+    }
     if ((flags & 1) && !sponsor) return { ok: false, reason: "flags 说有赞助商但字段为空" }
     if (!(flags & 1) && sponsor) return { ok: false, reason: "有赞助商但 flags 没标" }
     return { ok: true, version: 2, name, kind, sponsor }

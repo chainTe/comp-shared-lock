@@ -80,3 +80,11 @@ test("rejects invalid UTF-8 in name instead of replacing it", () => {
   assert.equal(parsed.ok, false)
   assert.match(parsed.reason, /UTF-8/i)
 })
+
+test("rejects invalid UTF-8 in sponsor too", () => {
+  const b = Buffer.from(encodeMetadata({ name: "ab", kind: "chat", sponsor: "xy" }))
+  b[b.length - 1] = 0xff
+  const parsed = parseMetadata(b)
+  assert.equal(parsed.ok, false)
+  assert.match(parsed.reason, /UTF-8/i)
+})
