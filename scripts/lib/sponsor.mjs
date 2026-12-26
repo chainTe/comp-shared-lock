@@ -73,7 +73,12 @@ export function parseMetadata(cellData) {
 
 /** v0.4 的不可变规则：后继 data 必须与输入逐字节一致。 */
 export function isImmutableTransition(inputData, outputData) {
-  const norm = (v) => Buffer.from(v instanceof Uint8Array ? v : String(v).replace(/^0x/, ""), "hex")
+  const norm = (v) => {
+    if (v instanceof Uint8Array) return Buffer.from(v)
+    const s = String(v)
+    if (/^0x(?:[0-9a-fA-F]{2})+$/.test(s)) return Buffer.from(s.slice(2), "hex")
+    return Buffer.from(s, "utf8")
+  }
   const a = norm(inputData)
   const b = norm(outputData)
   return a.length === b.length && a.equals(b)

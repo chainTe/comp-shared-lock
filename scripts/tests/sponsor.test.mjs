@@ -88,3 +88,10 @@ test("rejects invalid UTF-8 in sponsor too", () => {
   assert.equal(parsed.ok, false)
   assert.match(parsed.reason, /UTF-8/i)
 })
+
+test("different legacy JSON metadata is not immutable", () => {
+  const a = JSON.stringify({ protocol: "comp", version: 1, name: "甲" })
+  const b = JSON.stringify({ protocol: "comp", version: 1, name: "乙" })
+  assert.equal(isImmutableTransition(a, b), false)
+  assert.equal(isImmutableTransition(a, a), true)
+})
